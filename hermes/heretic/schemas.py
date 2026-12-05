@@ -35,6 +35,16 @@ START = {
                 "default": 100,
                 "description": "Heretic optimization trials. Heretic's default is 100; fewer is faster and rougher.",
             },
+            "batch_size": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 512,
+                "default": 0,
+                "description": (
+                    "0 lets Heretic benchmark batch sizes, which is slow on small GPUs. "
+                    "Set 8-32 to skip the sweep; 16 is a safe start on an 8 GB card."
+                ),
+            },
             "device": {
                 "type": "string",
                 "enum": ["auto", "cpu"],

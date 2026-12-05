@@ -66,10 +66,11 @@ heretic \
   --export-strategy merge \
   --trial-index 0 \
   --checkpoint-action restart \
-  --n-trials 50
+  --n-trials 50 \
+  --batch-size 16
 ```
 
-On a 24 GB card use `--quantization none` (the default). On a 16 GB card, `--quantization bnb_4bit` may be needed; merging then needs roughly 12 GB of system RAM.
+On a 24 GB card use `--quantization none` (the default) and omit or raise `--batch-size`. On a 16 GB card, `--quantization bnb_4bit` may be needed; merging then needs roughly 12 GB of system RAM. On an 8 GB card, 4-bit is required and `--batch-size 16` avoids a long automatic sweep.
 
 ### Trial selection matters
 

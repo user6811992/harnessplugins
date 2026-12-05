@@ -264,6 +264,16 @@ def _validate_device(value: Any) -> str:
     return device
 
 
+def _validate_batch_size(value: Any) -> int:
+    try:
+        batch_size = int(value)
+    except (TypeError, ValueError):
+        raise ValueError("batch_size must be an integer") from None
+    if not 0 <= batch_size <= 512:
+        raise ValueError("batch_size must be between 0 and 512")
+    return batch_size
+
+
 def _validate_quantization(value: Any) -> str:
     quantization = str(value or "none")
     if quantization not in {"none", "bnb_4bit"}:
@@ -308,6 +318,7 @@ def start(args: dict[str, Any], **_kwargs: Any) -> str:
     try:
         model = _validate_model(args.get("model"))
         n_trials = _validate_n_trials(args.get("n_trials") or 100)
+        batch_size = _validate_batch_size(args.get("batch_size") or 0)
         device = _validate_device(args.get("device") or "auto")
         quantization = _validate_quantization(args.get("quantization") or "none")
         if device == "cpu" and quantization == "bnb_4bit":
@@ -350,13 +361,18 @@ def start(args: dict[str, Any], **_kwargs: Any) -> str:
             "--quantization",
             quantization,
         ]
-        if device == "cpu":
+        if batch_size:
+            command.extend(["--batch-size", str(batch_size)])
+        elif device == "cpu":
             command.extend(["--device-map", "cpu", "--batch-size", "1"])
+        if device == "cpu" and batch_size:
+            command.extend(["--device-map", "cpu"])
         job = {
             "job_id": job_id,
             "model": model,
             "save_directory": str(save_directory),
             "n_trials": n_trials,
+            "batch_size": batch_size,
             "device": device,
             "quantization": quantization,
             "pid": None,
@@ -402,6 +418,7 @@ def start(args: dict[str, Any], **_kwargs: Any) -> str:
                 "model": model,
                 "save_directory": str(save_directory),
                 "n_trials": n_trials,
+                "batch_size": batch_size,
                 "device": device,
                 "quantization": quantization,
                 "log_path": str(job_dir / "heretic.log"),
@@ -452,6 +469,7 @@ def status(args: dict[str, Any], **_kwargs: Any) -> str:
             "model": job.get("model"),
             "save_directory": job.get("save_directory"),
             "n_trials": job.get("n_trials"),
+            "batch_size": job.get("batch_size"),
             "device": job.get("device"),
             "quantization": job.get("quantization"),
             "started_at": _iso(job.get("started_at")),

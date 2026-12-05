@@ -36,6 +36,8 @@ This plugin only orchestrates Heretic; it does not make the hardware faster.
 
 `quantization="bnb_4bit"` is a GPU load path. Do not use it on a CPU-only host.
 
+**Windows + 8 GB AMD GPU:** TheRock's multi-arch ROCm wheels now expose gfx1010 to PyTorch through Adrenalin. The local setup used here is in [WINDOWS-ROCM.md](WINDOWS-ROCM.md).
+
 Pre-abliterated uploads are a supply-chain risk. The recommended path builds from an official base model and keeps the weights self-generated; see [MODELS.md](MODELS.md), which picks `Qwen/Qwen3-4B-Instruct-2507` and includes the Heretic cloud command, GGUF conversion, and llama.cpp serving settings.
 
 ## Install on the Linux laptop
@@ -71,6 +73,7 @@ Set these in `~/.hermes/.env`:
 | Variable | Default | Purpose |
 |---|---|---|
 | `HERETIC_BIN` | `heretic` on PATH | Full path to the Heretic executable, or a command name on PATH. |
+| `HERETIC_PYTHON` | unset | Windows only: Python interpreter of the Heretic environment. Enables the headless wrapper that avoids `NoConsoleScreenBufferError` in detached jobs. |
 | `HERETIC_JOBS_DIR` | `~/.heretic/hermes-jobs` | Job metadata, logs, and Heretic checkpoints. |
 
 Example:
@@ -103,12 +106,13 @@ Direct tool arguments for a small local CPU run:
   "model": "Qwen/Qwen2.5-1.5B-Instruct",
   "save_directory": "/home/<user>/models/qwen2.5-1.5b-decensored",
   "n_trials": 10,
+  "batch_size": 1,
   "device": "cpu",
   "quantization": "none"
 }
 ```
 
-For a 4B model on a GPU, use `"device": "auto"` and `"quantization": "bnb_4bit"` on an 8 GB card.
+For a 4B model on an 8 GB GPU, use `"device": "auto"`, `"quantization": "bnb_4bit"`, and `"batch_size": 16` to skip the automatic sweep.
 
 ## What Heretic is invoked with
 

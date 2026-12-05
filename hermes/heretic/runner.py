@@ -49,6 +49,15 @@ def main() -> int:
         _write_result(job_dir, None, message, 0.0)
         return 2
 
+    # Windows needs the headless wrapper because questionary builds a console
+    # object eagerly, even when every answer is already in settings.
+    if os.name == "nt" and os.environ.get("HERETIC_PYTHON"):
+        command = [
+            os.environ["HERETIC_PYTHON"],
+            str(Path(__file__).with_name("heretic_headless.py")),
+            *command[1:],
+        ]
+
     started = time.time()
     _append(job_dir, f"\n[runner] {time.strftime('%Y-%m-%d %H:%M:%S')} starting Heretic\n")
     rc: int | None = None

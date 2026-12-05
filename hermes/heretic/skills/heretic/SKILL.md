@@ -42,7 +42,8 @@ Check the host before starting a real model:
    - `model`: required.
    - `save_directory`: optional absolute folder. It must be absent or empty. Default `~/models/<model>-decensored`.
    - `n_trials`: optional, default 100. Fewer trials finish sooner and may be rougher.
-   - `device`: `auto` (default) or `cpu`. Use `cpu` on a CPU-only host; it sets `device_map=cpu` and `batch_size=1`.
+   - `batch_size`: optional, default 0 (benchmark). Set 8-32 to skip the slow sweep on a small GPU; 16 is a safe start on 8 GB.
+   - `device`: `auto` (default) or `cpu`. Use `cpu` on a CPU-only host; it sets `device_map=cpu` and `batch_size=1` unless you set a batch size.
    - `quantization`: `none` (default) or `bnb_4bit` for small GPUs. `bnb_4bit` is rejected with `device="cpu"`.
 
 2. The tool returns immediately with a `job_id` and `status: running`. Tell the user the run is in the background, roughly how long Heretic usually takes on this class of hardware, and that they can ask for status at any time. Do not wait inside one tool call.
