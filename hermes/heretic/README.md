@@ -36,7 +36,7 @@ This plugin only orchestrates Heretic; it does not make the hardware faster.
 
 `quantization="bnb_4bit"` is a GPU load path. Do not use it on a CPU-only host.
 
-If the goal is a working uncensored model for Hermes rather than using your private Heretic fork, a pre-abliterated Heretic GGUF loaded in LM Studio on the 8 GB desktop GPU is far cheaper than running a study on the laptop.
+Pre-abliterated uploads are a supply-chain risk. The recommended path builds from an official base model and keeps the weights self-generated; see [MODELS.md](MODELS.md), which picks `Qwen/Qwen3-4B-Instruct-2507` and includes the Heretic cloud command, GGUF conversion, and llama.cpp serving settings.
 
 ## Install on the Linux laptop
 

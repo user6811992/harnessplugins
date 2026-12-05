@@ -34,7 +34,7 @@ hermes plugins doctor ~/.hermes/plugins/heretic --ci
 hermes plugins enable heretic
 ```
 
-See [`hermes/heretic/README.md`](hermes/heretic/README.md) for hardware limits and configuration.
+See [`hermes/heretic/README.md`](hermes/heretic/README.md) for hardware limits and configuration, and [`hermes/heretic/MODELS.md`](hermes/heretic/MODELS.md) for the recommended laptop model and llama.cpp commands.
 
 ## Security
 
