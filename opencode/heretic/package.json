@@ -1,0 +1,25 @@
+{
+  "name": "opencode-heretic",
+  "version": "0.1.0",
+  "description": "Run Heretic decensoring/abliteration headlessly from OpenCode",
+  "type": "module",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "register.js",
+    "jobs.js",
+    "runner.mjs",
+    "heretic_headless.py",
+    "skills",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/jobs.test.mjs tests/register.test.mjs"
+  },
+  "dependencies": {
+    "@opencode/plugin": "latest"
+  },
+  "license": "AGPL-3.0-or-later"
+}

@@ -8,6 +8,8 @@ Private monorepo for agent-harness plugins.
 harnessplugins/
 ├── hermes/
 │   └── heretic/          # Heretic decensoring for Hermes Desktop/CLI
+├── opencode/
+│   └── heretic/          # Heretic decensoring for OpenCode
 └── <harness>/
     └── <plugin>/
 ```
@@ -35,6 +37,25 @@ hermes plugins enable heretic
 ```
 
 See [`hermes/heretic/README.md`](hermes/heretic/README.md) for hardware limits and configuration, and [`hermes/heretic/MODELS.md`](hermes/heretic/MODELS.md) for the recommended laptop model and llama.cpp commands.
+
+## OpenCode
+
+### `opencode/heretic`
+
+The same headless Heretic workflow for OpenCode V2. Three tools (`heretic_start`, `heretic_status`, `heretic_cancel`) and a bundled `heretic` skill. Job state lives in `~/.heretic/opencode-jobs` by default.
+
+Add the plugin directory to `opencode.json` (global or project):
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": ["<path-to-harnessplugins>/opencode/heretic"]
+}
+```
+
+Or copy it into `.opencode/plugins/heretic`. Run `opencode plugin list` and `opencode reload` to verify.
+
+See [`opencode/heretic/README.md`](opencode/heretic/README.md) for requirements, environment variables, and the job layout.
 
 ## Security
 
