@@ -21,6 +21,14 @@ START = {
                     "absolute path to a local Hugging Face model directory."
                 ),
             },
+            "model_commit": {
+                "type": "string",
+                "description": (
+                    "Optional 40-character Hugging Face commit hash. Pin the revision for "
+                    "reproducible runs (for example the Qwen3-4B commit in MODELS.md)."
+                ),
+                "pattern": "^[0-9a-fA-F]{40}$",
+            },
             "save_directory": {
                 "type": "string",
                 "description": (

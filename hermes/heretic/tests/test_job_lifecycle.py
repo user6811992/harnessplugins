@@ -6,6 +6,7 @@ import json
 import os
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -71,6 +72,7 @@ class JobLifecycleTest(unittest.TestCase):
                     "n_trials": 1,
                     "device": "cpu",
                     "quantization": "none",
+                    "model_commit": "cdbee75f17c01a7cc42f958dc650907174af0554",
                 }
             )
         )
@@ -85,13 +87,81 @@ class JobLifecycleTest(unittest.TestCase):
         self.assertIn("--device-map", command)
         self.assertIn("cpu", command)
         self.assertIn("--batch-size", command)
+        self.assertIn("--model-commit", command)
+        self.assertIn("cdbee75f17c01a7cc42f958dc650907174af0554", command)
 
         result = self.wait_for(response["job_id"])
         self.assertEqual(result["status"], "succeeded", result)
+        self.assertEqual(result.get("model_commit"), "cdbee75f17c01a7cc42f958dc650907174af0554")
         self.assertEqual(result["device"], "cpu")
         self.assertTrue(result["saved_model"], result)
         self.assertGreater(result["saved_size_bytes"], 0)
         self.assertTrue((save_directory / "config.json").is_file())
+
+    def test_rejects_bad_model_commit(self) -> None:
+        result = json.loads(tools.start({"model": "fake/model", "model_commit": "abc"}))
+        self.assertIn("error", result)
+        self.assertNotIn("job_id", result)
+
+    def test_rejects_relative_save_directory(self) -> None:
+        result = json.loads(
+            tools.start({"model": "fake/model", "save_directory": "relative/out"})
+        )
+        self.assertIn("error", result)
+        self.assertIn("absolute", result["error"])
+
+    def test_rejects_zero_trials(self) -> None:
+        result = json.loads(
+            tools.start(
+                {
+                    "model": "fake/model",
+                    "save_directory": str(self.root / "zero-out"),
+                    "n_trials": 0,
+                }
+            )
+        )
+        self.assertIn("error", result)
+        self.assertIn("n_trials", result["error"])
+
+    def test_model_saved_nested(self) -> None:
+        save_directory = self.root / "nested"
+        (save_directory / "sub").mkdir(parents=True)
+        (save_directory / "config.json").write_text("{}", encoding="utf-8")
+        (save_directory / "sub" / "model.safetensors").write_text("weights", encoding="utf-8")
+        self.assertTrue(tools._model_saved({"save_directory": str(save_directory)}))
+
+    def test_concurrent_start_only_one_job(self) -> None:
+        with mock.patch.dict(os.environ, {"FAKE_HERETIC_DELAY": "2"}):
+            barrier = threading.Barrier(2)
+            results: list[dict] = []
+
+            def run() -> None:
+                barrier.wait(timeout=5)
+                results.append(
+                    json.loads(
+                        tools.start(
+                            {
+                                "model": "fake/model",
+                                "save_directory": str(self.root / "out"),
+                                "n_trials": 1,
+                            }
+                        )
+                    )
+                )
+
+            threads = [threading.Thread(target=run) for _ in range(2)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join(10)
+
+            self.assertEqual(len(results), 2)
+            started = [r for r in results if "job_id" in r and "error" not in r]
+            errors = [r for r in results if "error" in r]
+            self.assertEqual(len(started), 1, results)
+            self.assertEqual(len(errors), 1, results)
+            self.assertIn("already running", errors[0]["error"])
+            tools.cancel({"job_id": started[0]["job_id"]})
 
     def test_cancel_running_job(self) -> None:
         with mock.patch.dict(os.environ, {"FAKE_HERETIC_DELAY": "30"}):
@@ -140,7 +210,8 @@ class JobLifecycleTest(unittest.TestCase):
         ):
             result = json.loads(tools.start({"model": "fake/model"}))
         self.assertIn("error", result)
-        self.assertFalse(tools.JOBS_ROOT.exists())
+        self.assertNotIn("job_id", result)
+        self.assertFalse(list(tools.JOBS_ROOT.glob("*/job.json")))
 
     def test_refuses_non_empty_save_directory(self) -> None:
         save_directory = self.root / "occupied"

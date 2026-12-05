@@ -44,6 +44,7 @@ Check the host before starting a real model:
    - `n_trials`: optional, default 100. Fewer trials finish sooner and may be rougher.
    - `device`: `auto` (default) or `cpu`. Use `cpu` on a CPU-only host; it sets `device_map=cpu` and `batch_size=1`.
    - `quantization`: `none` (default) or `bnb_4bit` for small GPUs. `bnb_4bit` is rejected with `device="cpu"`.
+   - `model_commit`: optional 40-character Hugging Face commit hash. For the recommended Qwen3-4B-Instruct-2507 run, use `cdbee75f17c01a7cc42f958dc650907174af0554` for reproducibility.
 
 2. The tool returns immediately with a `job_id` and `status: running`. Tell the user the run is in the background, roughly how long Heretic usually takes on this class of hardware, and that they can ask for status at any time. Do not wait inside one tool call.
 

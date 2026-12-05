@@ -1,6 +1,6 @@
 # harnessplugins
 
-Private monorepo for agent-harness plugins.
+Public monorepo for agent-harness plugins.
 
 ## Layout
 
@@ -21,8 +21,12 @@ Each plugin folder is self-contained and can be installed by copying it into the
 Runs Heretic decensoring/abliteration headlessly on the machine running Hermes and saves the merged model. Three tools: `heretic_start`, `heretic_status`, `heretic_cancel`.
 
 ```bash
-hermes plugins install <owner>/harnessplugins/hermes/heretic --enable
+hermes plugins install <owner>/harnessplugins/hermes/heretic --force --enable
 ```
+
+The security scanner may block a community source with a caution verdict; `--force`
+overrides that after you have reviewed the code. The copy method below avoids the
+installer scan entirely.
 
 Or copy it:
 

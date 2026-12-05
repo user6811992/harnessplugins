@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
@@ -15,6 +16,11 @@ import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
 
 JOBS_ROOT = Path(
     os.environ.get("HERETIC_JOBS_DIR", Path.home() / ".heretic" / "hermes-jobs")
@@ -51,6 +57,44 @@ def _job_dir(job_id: str) -> Path:
     if path.parent != root:
         raise ValueError(f"invalid job id: {job_id!r}")
     return path
+
+
+@contextlib.contextmanager
+def _jobs_lock():
+    """Serialize job creation across Hermes processes for the one-job limit."""
+    JOBS_ROOT.mkdir(parents=True, exist_ok=True)
+    lock_path = JOBS_ROOT / ".lock"
+    with lock_path.open("a+", encoding="utf-8") as handle:
+        if os.name == "nt":
+            handle.seek(0)
+            if handle.tell() == 0 or handle.read(1) == b"":
+                handle.write("\0")
+                handle.flush()
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            if os.name == "nt":
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+
+
+def _group_alive(pgid: int) -> bool:
+    """True if any process remains in a POSIX process group."""
+    if os.name != "posix" or pgid <= 0:
+        return True
+    try:
+        os.killpg(pgid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
 
 
 def _jobs() -> list[dict[str, Any]]:
@@ -130,7 +174,7 @@ def _model_saved(job: dict[str, Any]) -> bool:
             child.is_file()
             and child.suffix.lower() in {".safetensors", ".bin", ".gguf"}
             and child.stat().st_size > 0
-            for child in folder.iterdir()
+            for child in folder.rglob("*")
         )
     except OSError:
         return False
@@ -211,7 +255,12 @@ def _default_save_directory(model: str) -> Path:
 
 def _resolve_save_directory(value: Any, model: str) -> Path:
     raw = str(value).strip() if value else ""
-    folder = Path(raw).expanduser() if raw else _default_save_directory(model)
+    if raw:
+        folder = Path(raw).expanduser()
+        if not folder.is_absolute():
+            raise ValueError("save_directory must be an absolute path")
+    else:
+        folder = _default_save_directory(model)
     folder = folder.resolve()
     if folder.exists():
         if not folder.is_dir():
@@ -303,11 +352,22 @@ def _elapsed(job: dict[str, Any], result: dict[str, Any]) -> int | None:
 
 
 def start(args: dict[str, Any], **_kwargs: Any) -> str:
+    """Start a detached Heretic run under the one-job lock."""
+    try:
+        with _jobs_lock():
+            return _start_unlocked(args, **_kwargs)
+    except Exception as error:
+        return _dumps({"error": f"Could not start Heretic: {error}"})
+
+
+def _start_unlocked(args: dict[str, Any], **_kwargs: Any) -> str:
     """Start a detached Heretic run and return the job id immediately."""
     job_dir: Path | None = None
     try:
         model = _validate_model(args.get("model"))
-        n_trials = _validate_n_trials(args.get("n_trials") or 100)
+        n_trials = _validate_n_trials(
+            100 if args.get("n_trials") is None else args.get("n_trials")
+        )
         device = _validate_device(args.get("device") or "auto")
         quantization = _validate_quantization(args.get("quantization") or "none")
         if device == "cpu" and quantization == "bnb_4bit":
@@ -323,6 +383,16 @@ def start(args: dict[str, Any], **_kwargs: Any) -> str:
                     "log_tail": _tail(_job_dir(active["job_id"]) / "heretic.log", 2000),
                 }
             )
+
+        raw_commit = args.get("model_commit")
+        if raw_commit in (None, ""):
+            model_commit = None
+        else:
+            if not isinstance(raw_commit, str) or not re.fullmatch(
+                r"[0-9a-fA-F]{40}", raw_commit
+            ):
+                raise ValueError("model_commit must be a 40-character git commit hash")
+            model_commit = raw_commit.lower()
 
         binary = _heretic_command()
         save_directory = _resolve_save_directory(args.get("save_directory"), model)
@@ -350,11 +420,14 @@ def start(args: dict[str, Any], **_kwargs: Any) -> str:
             "--quantization",
             quantization,
         ]
+        if model_commit:
+            command += ["--model-commit", model_commit]
         if device == "cpu":
             command.extend(["--device-map", "cpu", "--batch-size", "1"])
         job = {
             "job_id": job_id,
             "model": model,
+            "model_commit": model_commit,
             "save_directory": str(save_directory),
             "n_trials": n_trials,
             "device": device,
@@ -400,6 +473,7 @@ def start(args: dict[str, Any], **_kwargs: Any) -> str:
                 "status": "running",
                 "pid": process.pid,
                 "model": model,
+                "model_commit": model_commit,
                 "save_directory": str(save_directory),
                 "n_trials": n_trials,
                 "device": device,
@@ -450,6 +524,7 @@ def status(args: dict[str, Any], **_kwargs: Any) -> str:
             "job_id": job["job_id"],
             "status": state,
             "model": job.get("model"),
+            "model_commit": job.get("model_commit"),
             "save_directory": job.get("save_directory"),
             "n_trials": job.get("n_trials"),
             "device": job.get("device"),
@@ -505,14 +580,20 @@ def cancel(args: dict[str, Any], **_kwargs: Any) -> str:
                 os.killpg(pid, signal.SIGTERM)
             except ProcessLookupError:
                 pass
+            # Reap the leader if it already exited. Otherwise a zombie group leader can
+            # make the group check look alive and delay cancellation by the full timeout.
+            _reap(pid)
             deadline = time.time() + 8
-            while time.time() < deadline and _pid_alive(pid):
+            while time.time() < deadline and _group_alive(pid):
                 time.sleep(0.2)
-            if _pid_alive(pid):
+            if _group_alive(pid):
                 try:
                     os.killpg(pid, signal.SIGKILL)
                 except ProcessLookupError:
                     pass
+                deadline = time.time() + 3
+                while time.time() < deadline and _group_alive(pid):
+                    time.sleep(0.1)
 
         _reap(pid)
         result_path = _job_dir(job["job_id"]) / "result.json"

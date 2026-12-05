@@ -48,11 +48,15 @@ hermes plugins doctor ~/.hermes/plugins/heretic --ci
 hermes plugins enable heretic
 ```
 
-Or install the subdirectory directly from the private repo (Hermes can use your `gh` login):
+Or install the subdirectory directly from the public repo (Hermes can use your `gh` login):
 
 ```bash
-hermes plugins install <owner>/harnessplugins/hermes/heretic --enable
+hermes plugins install <owner>/harnessplugins/hermes/heretic --force --enable
 ```
+
+The scanner may block a community source with a caution verdict; `--force`
+overrides that after you have reviewed the code. The copy method above avoids the
+installer scan.
 
 Restart Hermes (or the gateway) after enabling. The tools then load in both Hermes Desktop and the CLI because both use the same gateway.
 
@@ -107,6 +111,10 @@ Direct tool arguments for a small local CPU run:
   "quantization": "none"
 }
 ```
+
+For a reproducible run of the recommended Qwen3-4B model, pass
+`"model_commit": "cdbee75f17c01a7cc42f958dc650907174af0554"`; that commit is
+pinned in `MODELS.md`.
 
 For a 4B model on a GPU, use `"device": "auto"` and `"quantization": "bnb_4bit"` on an 8 GB card.
 
