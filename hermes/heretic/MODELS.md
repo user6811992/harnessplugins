@@ -30,6 +30,8 @@ Heretic needs the model in fp32 on CPU: about 16 GB for 4B weights before activa
 
 Run Heretic for this model on a rented NVIDIA GPU with **16 GB+ VRAM and 32 GB+ RAM**. A 24 GB card (3090/4090) is comfortable. Heretic's README quotes 30-40 minutes for Qwen3-4B on an RTX 3090; 50 trials is roughly half that.
 
+On this Windows desktop, the TheRock gfx1010 ROCm wheels work through Adrenalin. 4B loads in 4-bit at 2.5 GB VRAM; see [WINDOWS-ROCM.md](WINDOWS-ROCM.md). That card is much slower than a 3090: expect several hours for 50 trials, not 20-40 minutes.
+
 ## Heretic on the cloud GPU
 
 The repo includes a one-shot runner. On the GPU box:
