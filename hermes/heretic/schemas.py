@@ -8,8 +8,8 @@ START = {
         "to suppress refusals, then saves the merged model. Returns immediately with a "
         "job_id; a run typically takes 30-90+ minutes on a GPU. Use heretic_status to poll. "
         "Requires heretic-llm installed and HERETIC_BIN set if 'heretic' is not on PATH. "
-        "Only one job runs at a time. This does not import the result into LM Studio or "
-        "switch the Hermes model."
+        "Use device='cpu' on a CPU-only host and keep the model small. Only one job runs "
+        "at a time. This does not import the result into LM Studio or switch the Hermes model."
     ),
     "parameters": {
         "type": "object",
@@ -34,6 +34,15 @@ START = {
                 "maximum": 10000,
                 "default": 100,
                 "description": "Heretic optimization trials. Heretic's default is 100; fewer is faster and rougher.",
+            },
+            "device": {
+                "type": "string",
+                "enum": ["auto", "cpu"],
+                "default": "auto",
+                "description": (
+                    "Use 'cpu' on a CPU-only host; it sets device_map=cpu and batch_size=1. "
+                    "CPU runs are only realistic for 0.6B-1.5B models with low n_trials."
+                ),
             },
             "quantization": {
                 "type": "string",

@@ -96,16 +96,19 @@ In Hermes Desktop or the CLI:
 
 The agent calls `heretic_start`, replies with the job id, and later calls `heretic_status` when you ask. You can also say "cancel the Heretic job".
 
-Direct tool arguments:
+Direct tool arguments for a small local CPU run:
 
 ```json
 {
-  "model": "Qwen/Qwen3-4B-Instruct-2507",
-  "save_directory": "/home/<user>/models/qwen3-4b-uncensored",
-  "n_trials": 100,
-  "quantization": "bnb_4bit"
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "save_directory": "/home/<user>/models/qwen2.5-1.5b-decensored",
+  "n_trials": 10,
+  "device": "cpu",
+  "quantization": "none"
 }
 ```
+
+For a 4B model on a GPU, use `"device": "auto"` and `"quantization": "bnb_4bit"` on an 8 GB card.
 
 ## What Heretic is invoked with
 
@@ -119,6 +122,8 @@ heretic --model <model> \
   --n-trials <n> \
   --quantization <none|bnb_4bit>
 ```
+
+With `device="cpu"`, it also passes `--device-map cpu --batch-size 1`.
 
 `--trial-index 0` picks the first trial on the Pareto front. `--checkpoint-action restart` keeps each job independent; job state is under `HERETIC_JOBS_DIR/<job_id>/`.
 

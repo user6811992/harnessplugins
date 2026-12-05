@@ -69,6 +69,7 @@ class JobLifecycleTest(unittest.TestCase):
                     "model": "fake/model",
                     "save_directory": str(save_directory),
                     "n_trials": 1,
+                    "device": "cpu",
                     "quantization": "none",
                 }
             )
@@ -81,9 +82,13 @@ class JobLifecycleTest(unittest.TestCase):
             self.assertIn(flag, command)
         self.assertIn("merge", command)
         self.assertIn("save", command)
+        self.assertIn("--device-map", command)
+        self.assertIn("cpu", command)
+        self.assertIn("--batch-size", command)
 
         result = self.wait_for(response["job_id"])
         self.assertEqual(result["status"], "succeeded", result)
+        self.assertEqual(result["device"], "cpu")
         self.assertTrue(result["saved_model"], result)
         self.assertGreater(result["saved_size_bytes"], 0)
         self.assertTrue((save_directory / "config.json").is_file())
@@ -115,6 +120,19 @@ class JobLifecycleTest(unittest.TestCase):
     def test_rejects_path_traversal_job_id(self) -> None:
         result = json.loads(tools.status({"job_id": "../outside"}))
         self.assertIn("error", result)
+
+    def test_cpu_rejects_bnb_4bit(self) -> None:
+        result = json.loads(
+            tools.start(
+                {
+                    "model": "fake/model",
+                    "device": "cpu",
+                    "quantization": "bnb_4bit",
+                }
+            )
+        )
+        self.assertIn("error", result)
+        self.assertIn("GPU", result["error"])
 
     def test_missing_heretic_returns_error(self) -> None:
         with mock.patch.object(

@@ -257,6 +257,13 @@ def _validate_n_trials(value: Any) -> int:
     return trials
 
 
+def _validate_device(value: Any) -> str:
+    device = str(value or "auto")
+    if device not in {"auto", "cpu"}:
+        raise ValueError("device must be 'auto' or 'cpu'")
+    return device
+
+
 def _validate_quantization(value: Any) -> str:
     quantization = str(value or "none")
     if quantization not in {"none", "bnb_4bit"}:
@@ -301,7 +308,10 @@ def start(args: dict[str, Any], **_kwargs: Any) -> str:
     try:
         model = _validate_model(args.get("model"))
         n_trials = _validate_n_trials(args.get("n_trials") or 100)
+        device = _validate_device(args.get("device") or "auto")
         quantization = _validate_quantization(args.get("quantization") or "none")
+        if device == "cpu" and quantization == "bnb_4bit":
+            raise ValueError("bnb_4bit needs a GPU; use quantization='none' with device='cpu'")
 
         active = _active_job()
         if active:
@@ -340,11 +350,14 @@ def start(args: dict[str, Any], **_kwargs: Any) -> str:
             "--quantization",
             quantization,
         ]
+        if device == "cpu":
+            command.extend(["--device-map", "cpu", "--batch-size", "1"])
         job = {
             "job_id": job_id,
             "model": model,
             "save_directory": str(save_directory),
             "n_trials": n_trials,
+            "device": device,
             "quantization": quantization,
             "pid": None,
             "started_at": time.time(),
@@ -389,6 +402,7 @@ def start(args: dict[str, Any], **_kwargs: Any) -> str:
                 "model": model,
                 "save_directory": str(save_directory),
                 "n_trials": n_trials,
+                "device": device,
                 "quantization": quantization,
                 "log_path": str(job_dir / "heretic.log"),
                 "message": (
@@ -438,6 +452,7 @@ def status(args: dict[str, Any], **_kwargs: Any) -> str:
             "model": job.get("model"),
             "save_directory": job.get("save_directory"),
             "n_trials": job.get("n_trials"),
+            "device": job.get("device"),
             "quantization": job.get("quantization"),
             "started_at": _iso(job.get("started_at")),
             "elapsed_seconds": _elapsed(job, result),
