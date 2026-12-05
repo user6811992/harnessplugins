@@ -32,7 +32,25 @@ Run Heretic for this model on a rented NVIDIA GPU with **16 GB+ VRAM and 32 GB+ 
 
 ## Heretic on the cloud GPU
 
-Use a recent PyTorch CUDA build appropriate for the provider's driver. On the GPU box:
+The repo includes a one-shot runner. On the GPU box:
+
+```bash
+git clone https://github.com/<owner>/harnessplugins
+bash harnessplugins/hermes/heretic/scripts/cloud_run.sh \
+  Qwen/Qwen3-4B-Instruct-2507 \
+  ~/models/qwen3-4b-decensored \
+  50
+```
+
+From the laptop, download the result:
+
+```bash
+rsync -avP <gpu-host>:~/models/qwen3-4b-decensored ./
+```
+
+`QUANTIZATION=bnb_4bit` is available for a 16 GB card, but merging then needs ~12 GB system RAM. `TRIAL_INDEX=0` is the default; see the trial-selection note below.
+
+Manual equivalent, if you prefer to manage the environment:
 
 ```bash
 python3 -m venv ~/heretic-venv
@@ -78,6 +96,22 @@ python3 convert_hf_to_gguf.py \
 ```
 
 ## Serve with llama.cpp on the laptop
+
+The repo has a ready wrapper:
+
+```bash
+LLAMA_SERVER=~/llama.cpp/build/bin/llama-server \
+  bash harnessplugins/hermes/heretic/scripts/serve_laptop.sh \
+  ~/models/qwen3-4b-decensored-Q4_K_M.gguf
+```
+
+Then smoke-test it:
+
+```bash
+bash harnessplugins/hermes/heretic/scripts/test_server.sh
+```
+
+Manual equivalent:
 
 ```bash
 ./build/bin/llama-server \
