@@ -74,6 +74,30 @@ heretic \
 
 On a 24 GB card use `--quantization none` (the default) and omit or raise `--batch-size`. On a 16 GB card, `--quantization bnb_4bit` may be needed; merging then needs roughly 12 GB of system RAM. On an 8 GB card, 4-bit is required and `--batch-size 16` avoids a long automatic sweep.
 
+### Reselecting a trial from a finished run
+
+Heretic's checkpoint settings override a new `--trial-index` when you continue a
+finished study. Use the headless wrapper's force variable instead:
+
+```bash
+HERETIC_FORCE_TRIAL_INDEX=3 \
+python heretic_headless.py \
+  --model Qwen/Qwen3-4B-Instruct-2507 \
+  --model-action save \
+  --save-directory ~/models/qwen3-4b-trial43 \
+  --export-strategy merge \
+  --trial-index 3 \
+  --checkpoint-action continue \
+  --study-checkpoint-dir <old-job>/checkpoints \
+  --n-trials 50 \
+  --quantization bnb_4bit \
+  --batch-size 16
+```
+
+`trial_index` is the position in the sorted Pareto front: `0` is the lowest
+refusal count and usually the highest KL divergence. The wrapper is used
+automatically on Windows when `HERETIC_PYTHON` is set.
+
 ### Trial selection matters
 
 `--trial-index 0` is the first trial on the Pareto front, which is usually the **most aggressive** end: few refusals, but the highest KL divergence and the most capability damage. The best model is usually a trial with refusals below 10 and the **lowest KL divergence** among those.

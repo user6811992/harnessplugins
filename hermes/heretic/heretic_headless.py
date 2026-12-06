@@ -9,6 +9,7 @@ clear error instead of hanging.
 
 from __future__ import annotations
 
+import os
 import sys
 
 import questionary
@@ -40,7 +41,26 @@ for _name in ("select", "text", "path", "password", "checkbox", "confirm"):
     setattr(questionary, _name, _stub(_name))
 
 
+def _patch_trial_index() -> None:
+    """Force a saved-study trial index, which checkpoint settings otherwise win over."""
+    forced = os.environ.get("HERETIC_FORCE_TRIAL_INDEX")
+    if forced is None:
+        return
+
+    from heretic.config import Settings
+
+    original = Settings.model_validate_init_only.__func__
+
+    def patched(cls, values, current):
+        result = original(cls, values, current)
+        result.trial_index = int(forced)
+        return result
+
+    Settings.model_validate_init_only = classmethod(patched)
+
+
 def main() -> None:
+    _patch_trial_index()
     from heretic.main import main as heretic_main
 
     sys.argv[0] = "heretic"
