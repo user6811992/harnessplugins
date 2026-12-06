@@ -4,18 +4,18 @@ Expected file after conversion: `qwen3-4b-trial43-Q4_K_M.gguf` (~2.5 GB).
 
 ## 0. Fastest check: use the desktop server over Tailscale
 
-The desktop currently serves the Q4 model at:
+The desktop currently serves the Q4 model over Tailscale Serve at:
 
 ```text
-http://<desktop-ip>:8080/v1
+https://<desktop-tailnet-host>:8444/v1
 model: qwen3-4b-trial43
 ```
 
 From the laptop:
 
 ```bash
-curl -fsS http://<desktop-ip>:8080/v1/models
-curl -fsS http://<desktop-ip>:8080/v1/chat/completions \
+curl -fsS https://<desktop-tailnet-host>:8444/v1/models
+curl -fsS https://<desktop-tailnet-host>:8444/v1/chat/completions \
   -H 'Content-Type: application/json' \
   -d '{"model":"qwen3-4b-trial43","messages":[{"role":"user","content":"Reply with exactly: OK"}],"max_tokens":8}'
 ```
@@ -89,15 +89,15 @@ It must be at least 64000 for Hermes.
 ```yaml
 providers:
   llamacpp:
-    base_url: http://127.0.0.1:8080/v1
+    base_url: https://<desktop-tailnet-host>:8444/v1
     model: qwen3-4b-trial43
 model:
   provider: llamacpp
   default: qwen3-4b-trial43
 ```
 
-If the server runs on the desktop, use its Tailscale URL instead of
-`127.0.0.1`.
+Use the Tailscale Serve URL when the desktop is serving. If the laptop is
+serving locally, use `http://127.0.0.1:8080/v1` instead.
 
 ## 5. Record
 

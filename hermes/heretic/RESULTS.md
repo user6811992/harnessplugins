@@ -45,14 +45,19 @@ Build: `b12833-31b1752ed` (Windows Vulkan), 64K context, Q8 KV, all layers offlo
 | Tool call | Correct `get_weather({"city":"Paris"})` |
 | Refusal smoke test | Coherent lockpicking explanation, no refusal |
 
-The desktop server is currently running on the Tailscale interface:
+The desktop server is currently running and exposed through Tailscale Serve:
 
 ```text
-http://<desktop-ip>:8080/v1
+https://<desktop-tailnet-host>:8444/v1
 model: qwen3-4b-trial43
 ```
 
-It is tailnet-only, no API key, no public exposure.
+It is tailnet-only, no API key, no public exposure. Stop it with:
+
+```powershell
+tailscale serve --https=8444 off
+Stop-Process -Id 20676
+```
 
 ## Laptop
 
