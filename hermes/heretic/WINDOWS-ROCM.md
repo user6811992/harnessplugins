@@ -1,13 +1,13 @@
-# 8 GB AMD GPU on Windows via TheRock ROCm
+# Windows ROCm on RDNA1 (gfx1010)
 
 Old official ROCm does not support RDNA1. AMD's TheRock multi-arch builds do:
-the index publishes Windows `gfx1010` wheels for the RX 5700 / 8 GB AMD GPU. This
-lets PyTorch see the card through Adrenalin; no Linux install is needed.
+the index publishes Windows `gfx1010` wheels for RDNA1 cards. This lets PyTorch
+see the card through Adrenalin; no Linux install is needed.
 
 This is still an experimental path. It was verified locally with:
 
-- Windows 11, Adrenalin 32.0.21045.29003
-- 8 GB AMD GPU, 8 GB
+- Windows 11, Adrenalin
+- 8 GB RDNA1 AMD GPU
 - `torch 2.12.0+rocm7.14.1` from `repo.amd.com/rocm/whl-multi-arch`
 - `heretic-llm 2.1.0`
 

@@ -1,4 +1,4 @@
-name: heretic
+﻿name: heretic
 version: "0.1.0"
 description: "Run Heretic decensoring/abliteration headlessly from Hermes: start a background job, poll status, cancel, and get the saved merged model path."
 author: harnessplugins contributors

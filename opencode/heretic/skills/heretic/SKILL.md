@@ -1,4 +1,4 @@
----
+﻿---
 name: heretic
 description: Decensor or abliterate a model with Heretic on the machine running OpenCode. Use when the user asks to uncensor, decensor, abliterate, remove refusals from, or otherwise modify a local or Hugging Face model and save the merged result.
 version: 0.1.0
@@ -33,7 +33,7 @@ Check the host before starting a real model:
 
 - A 4B model is about 16 GB in fp32 just for weights. A 16 GB CPU-only laptop cannot run it.
 - CPU-only Heretic is days-long for 7B-8B models. On a 6-core laptop, treat 0.6B-1.5B with `n_trials` 10-20 as the only realistic local CPU scope.
-- Integrated Radeon/Vega graphics do not have a practical PyTorch/ROCm path.
+- Integrated graphics do not have a practical PyTorch/ROCm path.
 - On an 8 GB AMD GPU, 1.5B-3B fp16 is realistic; 4B is tight. The Hermes plugin's `WINDOWS-ROCM.md` in this repo documents the gfx1010 ROCm setup.
 - If the host is CPU-only and the user asks for a 4B+ model, do not start the job. Tell them to use a cloud GPU or a pre-abliterated model instead.
 

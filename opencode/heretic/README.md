@@ -1,4 +1,4 @@
-# opencode/heretic
+﻿# opencode/heretic
 
 Run [Heretic](https://github.com/p-e-w/heretic) decensoring/abliteration from OpenCode.
 
@@ -133,11 +133,11 @@ With `device="cpu"`, it also passes `--device-map cpu --batch-size 1`.
 
 ```text
 ~/.heretic/opencode-jobs/<job_id>/
-├── job.json        # model, pid, output folder, start time
-├── command.json    # exact Heretic argv
-├── result.json     # exit code, duration, cancel marker
-├── heretic.log     # stdout/stderr
-└── checkpoints/    # Heretic study checkpoint
+â”œâ”€â”€ job.json        # model, pid, output folder, start time
+â”œâ”€â”€ command.json    # exact Heretic argv
+â”œâ”€â”€ result.json     # exit code, duration, cancel marker
+â”œâ”€â”€ heretic.log     # stdout/stderr
+â””â”€â”€ checkpoints/    # Heretic study checkpoint
 ```
 
 `heretic_status` returns only the tail of the log, not the whole file.

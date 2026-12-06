@@ -1,4 +1,4 @@
----
+﻿---
 name: msi
 description: Read-only inspection of Windows .msi installers. Use when the user asks what an MSI contains, which tables/properties/custom actions it has, whether it is signed, its file list, or how it is packaged. Never modify the MSI or remove licensing.
 version: 0.1.0
@@ -14,7 +14,7 @@ Use the `msi_inspect` tool for a Windows installer. It reads the MSI database th
 - "What is in this MSI?"
 - "List its properties / custom actions / launch conditions / files / dialogs."
 - "Is it signed? What is its SHA-256?"
-- "Why does this installer prompt for a license/site key?" — inspect the `Property`, `Dialog`, `Control`, `CustomAction`, and `LaunchCondition` tables.
+- "Why does this installer prompt for a license/site key?" â€” inspect the `Property`, `Dialog`, `Control`, `CustomAction`, and `LaunchCondition` tables.
 
 Do not use it to edit tables, extract files, execute custom actions, or remove licensing. For authorized edits use Orca, WiX, or a vendor transform.
 

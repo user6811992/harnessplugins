@@ -1,4 +1,4 @@
-name: msi
+﻿name: msi
 version: "0.1.0"
 description: "Read-only MSI installer inspection: tables, properties, custom actions, launch conditions, files, signature, and hash. Never modifies the MSI or executes custom actions."
 author: harnessplugins contributors

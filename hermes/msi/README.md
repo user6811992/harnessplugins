@@ -60,4 +60,3 @@ Or call the tool directly:
 ## Scope
 
 Read-only analysis for compatibility, packaging, and security review. It does not patch MSI tables or bypass licensing. For authorized edits use Orca, WiX, or a vendor transform.
-

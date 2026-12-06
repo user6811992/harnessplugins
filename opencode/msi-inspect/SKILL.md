@@ -43,5 +43,3 @@ python3 "$HOME/.local/share/msi-inspect/msi_inspect.py" "D:\path\app.msi" --tabl
 Read-only analysis for compatibility, packaging, and security review. It does not edit MSI tables, extract files, execute custom actions, or remove licensing. For authorized edits use Orca, WiX, or a vendor transform.
 
 Binary streams are reported by name/size, not content. Redaction is name-based; a clean report is not proof that no secret exists elsewhere.
-
-

@@ -1,4 +1,4 @@
-# hermes/heretic
+﻿# hermes/heretic
 
 Run [Heretic](https://github.com/p-e-w/heretic) decensoring/abliteration from Hermes Desktop or the Hermes CLI.
 
@@ -29,8 +29,8 @@ This plugin only orchestrates Heretic; it does not make the hardware faster.
 
 | Host | Realistic Heretic workload |
 |---|---|
-| the laptop CPU, 16 GB RAM, CPU only | 0.6B-1.5B, `quantization="none"`, low `n_trials` (10-20). Expect hours. A 4B fp32 model needs ~16 GB just for weights. |
-| integrated GPU (the laptop CPU) | Not practical: no useful PyTorch/ROCm path. |
+| 16 GB CPU-only laptop | 0.6B-1.5B, `quantization="none"`, low `n_trials` (10-20). Expect hours. A 4B fp32 model needs ~16 GB just for weights. |
+| Integrated GPU | Not practical: no useful PyTorch/ROCm path. |
 | 8 GB AMD GPU (desktop) | 1.5B-3B fp16 via ROCm gfx1010 builds; 4B is tight. 4-bit needs a working ROCm bitsandbytes build. |
 | Cloud NVIDIA GPU | 4B-8B reliably, typically under an hour. |
 
@@ -135,11 +135,11 @@ With `device="cpu"`, it also passes `--device-map cpu --batch-size 1`.
 
 ```text
 ~/.heretic/hermes-jobs/<job_id>/
-├── job.json        # model, pid, output folder, start time
-├── command.json    # exact Heretic argv
-├── result.json     # exit code, duration, cancel marker
-├── heretic.log     # stdout/stderr
-└── checkpoints/    # Heretic study checkpoint
+â”œâ”€â”€ job.json        # model, pid, output folder, start time
+â”œâ”€â”€ command.json    # exact Heretic argv
+â”œâ”€â”€ result.json     # exit code, duration, cancel marker
+â”œâ”€â”€ heretic.log     # stdout/stderr
+â””â”€â”€ checkpoints/    # Heretic study checkpoint
 ```
 
 `heretic_status` returns only the tail of the log, not the whole file.

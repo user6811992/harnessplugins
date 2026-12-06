@@ -20,6 +20,8 @@ harnessplugins/
 
 Each plugin folder is self-contained and can be installed by copying it into the harness's plugin directory, or by pointing the harness at the subdirectory in this repo.
 
+Replace `<owner>` with the GitHub account that hosts this repo.
+
 ## Hermes
 
 ### `hermes/heretic`

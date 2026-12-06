@@ -213,4 +213,3 @@ try {
 
 $json = $result | ConvertTo-Json -Depth 12 -Compress
 if ($OutFile -ne "") { $json | Set-Content -LiteralPath $OutFile -Encoding UTF8 } else { $json }
-

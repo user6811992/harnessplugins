@@ -3,7 +3,7 @@
 Base model: `Qwen/Qwen3-4B-Instruct-2507` @ `cdbee75f17c01a7cc42f958dc650907174af0554`
 
 Heretic: 2.1.0, PyTorch 2.12.0+rocm7.14.1, TheRock gfx1010 on Windows
-GPU: 8 GB AMD GPU, 8 GB
+GPU: 8 GB AMD GPU
 Load: `quantization=bnb_4bit`, batch size 16
 Trials: 50
 
