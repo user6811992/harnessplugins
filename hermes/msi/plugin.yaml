@@ -1,0 +1,9 @@
+name: msi
+version: "0.1.0"
+description: "Read-only MSI installer inspection: tables, properties, custom actions, launch conditions, files, signature, and hash. Never modifies the MSI or executes custom actions."
+author: harnessplugins contributors
+license: AGPL-3.0-or-later
+requires_hermes: ">=0.21.1"
+tags: [windows, msi, installer, forensics]
+provides_tools:
+  - msi_inspect
