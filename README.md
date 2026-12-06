@@ -36,7 +36,7 @@ hermes plugins doctor ~/.hermes/plugins/heretic --ci
 hermes plugins enable heretic
 ```
 
-See [`hermes/heretic/README.md`](hermes/heretic/README.md) for hardware limits and configuration, [`hermes/heretic/MODELS.md`](hermes/heretic/MODELS.md) for the recommended laptop model and llama.cpp commands, and [`hermes/heretic/RESULTS.md`](hermes/heretic/RESULTS.md) for the completed 4B run and benchmark.
+See [`hermes/heretic/README.md`](hermes/heretic/README.md) for hardware limits and configuration, [`hermes/heretic/MODELS.md`](hermes/heretic/MODELS.md) for the recommended laptop model and llama.cpp commands, and [`hermes/heretic/RESULTS.md`](hermes/heretic/RESULTS.md) for the completed 4B run and benchmark, and [`hermes/heretic/EVAL.md`](hermes/heretic/EVAL.md) for the accuracy/hallucination comparison against the base model.
 
 ## OpenCode
 
