@@ -1,6 +1,27 @@
 # Laptop test: Qwen3-4B-Instruct-2507 decensored
 
-Expected file after conversion: `qwen3-4b-decensored-Q4_K_M.gguf` (~2.4 GB).
+Expected file after conversion: `qwen3-4b-trial43-Q4_K_M.gguf` (~2.5 GB).
+
+## 0. Fastest check: use the desktop server over Tailscale
+
+The desktop currently serves the Q4 model at:
+
+```text
+http://<desktop-ip>:8080/v1
+model: qwen3-4b-trial43
+```
+
+From the laptop:
+
+```bash
+curl -fsS http://<desktop-ip>:8080/v1/models
+curl -fsS http://<desktop-ip>:8080/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"qwen3-4b-trial43","messages":[{"role":"user","content":"Reply with exactly: OK"}],"max_tokens":8}'
+```
+
+Point Hermes at that base URL for a quick test. This is tailnet-only; nothing is
+public. Copy the file below when you want laptop-local inference.
 
 ## 1. Copy the GGUF
 
@@ -9,7 +30,7 @@ From the desktop, copy the Q4 file to the laptop, for example:
 ```bash
 mkdir -p ~/models
 # USB, scp, or rsync
-cp /media/usb/qwen3-4b-decensored-Q4_K_M.gguf ~/models/
+cp /media/usb/qwen3-4b-trial43-Q4_K_M.gguf ~/models/
 ```
 
 If the laptop runs the server, the model stays there. If the Windows desktop
@@ -22,7 +43,7 @@ Use a recent llama.cpp build with Qwen3 support. From the repo clone on the lapt
 ```bash
 LLAMA_SERVER=~/llama.cpp/build/bin/llama-server \
   bash ~/harnessplugins/hermes/heretic/scripts/serve_laptop.sh \
-  ~/models/qwen3-4b-decensored-Q4_K_M.gguf
+  ~/models/qwen3-4b-trial43-Q4_K_M.gguf
 ```
 
 Defaults: CPU, 64K context, Q8 KV, 6 threads, port 8080.
@@ -51,7 +72,7 @@ In another terminal:
 bash ~/harnessplugins/hermes/heretic/scripts/test_server.sh
 ```
 
-Expected: the model list contains `qwen3-4b-decensored`, and the chat response is `OK`.
+Expected: the model list contains `qwen3-4b-trial43`, and the chat response is `OK`.
 
 Check the context the server actually reports:
 
@@ -69,10 +90,10 @@ It must be at least 64000 for Hermes.
 providers:
   llamacpp:
     base_url: http://127.0.0.1:8080/v1
-    model: qwen3-4b-decensored
+    model: qwen3-4b-trial43
 model:
   provider: llamacpp
-  default: qwen3-4b-decensored
+  default: qwen3-4b-trial43
 ```
 
 If the server runs on the desktop, use its Tailscale URL instead of
